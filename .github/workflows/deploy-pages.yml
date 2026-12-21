@@ -29,11 +29,8 @@ jobs:
       - name: Build static site
         env:
           GITHUB_ACTIONS: "true"
-          NEXT_PUBLIC_API_URL: ${{ vars.NEXT_PUBLIC_API_URL }}
+          NEXT_PUBLIC_API_URL: https://palaai.onrender.com
         run: |
-          if [ -z "$NEXT_PUBLIC_API_URL" ]; then
-            echo "::warning::NEXT_PUBLIC_API_URL n'est pas configurée. L'interface sera publiée, mais l'envoi des messages ne fonctionnera pas avant la configuration de l'API Render."
-          fi
           npm run build
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
