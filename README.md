@@ -1,57 +1,58 @@
 # pala.
 
-Un petit espace pour discuter, apprendre, écrire et faire avancer ses idées. Interface sobre, historique local et réponses en direct avec Google Gemini.
+Un petit espace pour discuter, apprendre, écrire et faire avancer ses idées. Le frontend est publié sur GitHub Pages ; l'API Gemini tourne séparément sur Render.
 
-## Configuration locale
+## Architecture
 
-Prérequis : Node.js 18.17+.
+- **GitHub Pages** : site statique Next.js exporté dans `out/`.
+- **Render** : serveur Express qui reçoit les messages et appelle Gemini.
+- **Clé Gemini** : variable privée `API_KEY` configurée dans Render, jamais dans le navigateur.
+
+## 1. Déployer l'API sur Render
+
+1. Connecte le dépôt `bonjour770/PalaAI` à Render.
+2. Choisis **New → Blueprint** pour que Render lise le fichier `render.yaml`, ou crée un **Web Service** manuel.
+3. Pour un service manuel : Build Command = `npm install`, Start Command = `npm run start:api`.
+4. Dans **Environment**, ajoute `API_KEY` avec ta clé Google AI Studio. Ajoute aussi :
+   - `FRONTEND_ORIGIN` = `https://bonjour770.github.io`
+   - `GEMINI_FAST_MODEL` = `gemini-2.5-flash`
+   - `GEMINI_REASONING_MODEL` = `gemini-2.5-pro`
+5. Déploie et copie l'URL Render du service, par exemple `https://palaai-api.onrender.com`.
+
+Le service expose `POST /api/chat` et `GET /healthz`.
+
+**Important concernant les secrets GitHub :** un secret enregistré dans GitHub Actions n'est pas transmis automatiquement à Render. Le serveur Render ne peut pas lire `secrets.API_KEY` directement. Mets la clé dans **Render → ton service → Environment → Add Environment Variable**, nom `API_KEY`. Render la conserve côté serveur et ne l'envoie pas au navigateur. Tu n'as pas besoin de créer un fichier `.env` en production.
+
+## 2. Configurer GitHub Pages
+
+Dans le dépôt GitHub :
+
+1. Ouvre **Settings → Secrets and variables → Actions → Variables**.
+2. Crée une variable de dépôt (pas un secret) nommée `NEXT_PUBLIC_API_URL`.
+3. Mets-y l'URL Render de ton API, sans slash final, par exemple `https://palaai-api.onrender.com`.
+4. Dans **Settings → Pages**, sélectionne **GitHub Actions** comme source.
+
+Le workflow `.github/workflows/deploy-pages.yml` construit automatiquement le site et le publie sur GitHub Pages à chaque push sur `main`.
+
+## 3. Développement local
 
 ```bash
 npm install
-cp .env.example .env.local
-npm run dev
+API_KEY=ta-cle-gemini npm run start:api
 ```
 
-Dans `.env.local`, ajoute les variables suivantes :
+Dans un autre terminal, lance le frontend :
 
-```env
-API_KEY=ta-cle-gemini
-GEMINI_FAST_MODEL=gemini-2.5-flash
-GEMINI_REASONING_MODEL=gemini-2.5-pro
+```bash
+NEXT_PUBLIC_API_URL=http://localhost:3001 npm run dev
 ```
 
-La clé est lue uniquement par le serveur avec `process.env.API_KEY`. Ne la mets jamais dans une variable `NEXT_PUBLIC_*`, dans le code ou dans un commit.
+Sous Windows PowerShell, utilise `$env:API_KEY="ta-cle"; npm run start:api` et `$env:NEXT_PUBLIC_API_URL="http://localhost:3001"; npm run dev`.
 
-## Secret GitHub : API_KEY
-
-Dans ton dépôt GitHub, ouvre **Settings → Secrets and variables → Actions → New repository secret**, puis crée un secret nommé exactement `API_KEY`.
-
-Important : un secret GitHub Actions n'est pas automatiquement transmis à un site en production. Il est disponible uniquement dans les workflows GitHub Actions auxquels tu l'exposes. Si tu déploies sur Vercel, Netlify ou un autre hébergeur, ajoute aussi `API_KEY` dans les variables d'environnement de cet hébergeur (ou transmets-la depuis un workflow de déploiement sécurisé). Ne l'affiche jamais dans les logs.
-
-Pour un workflow GitHub Actions, expose le secret uniquement à l'étape qui en a besoin, par exemple :
-
-```yaml
-env:
-  API_KEY: ${{ secrets.API_KEY }}
-```
-
-Pour tester localement, utilise `.env.local` (ce fichier ne doit pas être commité).
-
-## Choix automatique du modèle
+## Routage automatique Gemini
 
 Le serveur choisit un modèle selon le dernier message :
 - Gemini Flash pour les échanges courants.
 - Gemini Pro pour les demandes plus longues ou techniques.
 
-Les modèles sont ajustables avec `GEMINI_FAST_MODEL` et `GEMINI_REASONING_MODEL`. Tu peux mettre le même modèle dans les deux variables si tu veux simplifier le routage.
-
-## Ce qui est inclus
-
-- Interface adaptée au mobile et à l'ordinateur
-- Conversations avec réponses en streaming
-- Historique enregistré dans le navigateur
-- Mise en forme Markdown et code
-- Instructions de l'assistant personnalisables
-- Appels Gemini côté serveur
-
-Les quotas et tarifs Gemini dépendent du modèle et des conditions Google. Vérifie-les avant de rendre le site public. L'historique reste local au navigateur ; une application multi-utilisateur demandera une authentification, une base de données et une limitation de débit.
+Les modèles sont ajustables avec `GEMINI_FAST_MODEL` et `GEMINI_REASONING_MODEL`. Les quotas et tarifs dépendent des conditions Google. L'historique des conversations reste enregistré dans le navigateur.
