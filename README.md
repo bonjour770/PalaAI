@@ -1,46 +1,57 @@
-# PalaAI
+# pala.
 
-Assistant conversationnel web avec interface responsive, historique local et réponses en streaming via l'API Google Gemini.
+Un petit espace pour discuter, apprendre, écrire et faire avancer ses idées. Interface sobre, historique local et réponses en direct avec Google Gemini.
 
-## Prérequis
-- Node.js 18.17+
-- Une clé Gemini API créée dans [Google AI Studio](https://aistudio.google.com/apikey)
+## Configuration locale
 
-## Installation
+Prérequis : Node.js 18.17+.
+
 ```bash
 npm install
 cp .env.example .env.local
 npm run dev
 ```
 
-Renseigne les variables dans `.env.local` :
+Dans `.env.local`, ajoute les variables suivantes :
 
 ```env
-GEMINI_API_KEY=ta-cle-gemini
+API_KEY=ta-cle-gemini
 GEMINI_FAST_MODEL=gemini-2.5-flash
 GEMINI_REASONING_MODEL=gemini-2.5-pro
 ```
 
-La clé reste côté serveur : ne la préfixe jamais par `NEXT_PUBLIC_` et ne la committe jamais dans Git.
+La clé est lue uniquement par le serveur avec `process.env.API_KEY`. Ne la mets jamais dans une variable `NEXT_PUBLIC_*`, dans le code ou dans un commit.
 
-Ouvre http://localhost:3000.
+## Secret GitHub : API_KEY
 
-## Routage automatique des modèles
-PalaAI choisit le modèle côté serveur en fonction du dernier message :
-- Gemini Flash pour les questions et conversations habituelles.
-- Gemini Pro pour les demandes qui semblent plus complexes, notamment le code, le débogage, l'architecture et les analyses longues.
+Dans ton dépôt GitHub, ouvre **Settings → Secrets and variables → Actions → New repository secret**, puis crée un secret nommé exactement `API_KEY`.
 
-Les modèles sont configurables avec `GEMINI_FAST_MODEL` et `GEMINI_REASONING_MODEL`. Pour limiter les coûts, tu peux mettre le même modèle Flash dans les deux variables. Le routage est heuristique, pas un classificateur IA séparé.
+Important : un secret GitHub Actions n'est pas automatiquement transmis à un site en production. Il est disponible uniquement dans les workflows GitHub Actions auxquels tu l'exposes. Si tu déploies sur Vercel, Netlify ou un autre hébergeur, ajoute aussi `API_KEY` dans les variables d'environnement de cet hébergeur (ou transmets-la depuis un workflow de déploiement sécurisé). Ne l'affiche jamais dans les logs.
 
-## Fonctionnalités
+Pour un workflow GitHub Actions, expose le secret uniquement à l'étape qui en a besoin, par exemple :
+
+```yaml
+env:
+  API_KEY: ${{ secrets.API_KEY }}
+```
+
+Pour tester localement, utilise `.env.local` (ce fichier ne doit pas être commité).
+
+## Choix automatique du modèle
+
+Le serveur choisit un modèle selon le dernier message :
+- Gemini Flash pour les échanges courants.
+- Gemini Pro pour les demandes plus longues ou techniques.
+
+Les modèles sont ajustables avec `GEMINI_FAST_MODEL` et `GEMINI_REASONING_MODEL`. Tu peux mettre le même modèle dans les deux variables si tu veux simplifier le routage.
+
+## Ce qui est inclus
+
+- Interface adaptée au mobile et à l'ordinateur
 - Conversations avec réponses en streaming
-- Historique des chats sauvegardé dans le navigateur
-- Rendu Markdown et blocs de code
-- Instructions système personnalisables
-- API Gemini côté serveur
-- Interface mobile et ordinateur
+- Historique enregistré dans le navigateur
+- Mise en forme Markdown et code
+- Instructions de l'assistant personnalisables
+- Appels Gemini côté serveur
 
-## Notes
-L'utilisation de l'API Gemini peut être soumise à des quotas gratuits, des limites et/ou une facturation selon le modèle, la région et les conditions du compte. Vérifie les tarifs et quotas Google avant un déploiement public.
-
-L'historique est actuellement stocké dans le navigateur de l'utilisateur. Pour un déploiement multi-utilisateur, ajoute une authentification, une base de données côté serveur et du rate limiting.
+Les quotas et tarifs Gemini dépendent du modèle et des conditions Google. Vérifie-les avant de rendre le site public. L'historique reste local au navigateur ; une application multi-utilisateur demandera une authentification, une base de données et une limitation de débit.
