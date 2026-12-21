@@ -163,7 +163,7 @@ export default function Home() {
         <header className="topbar">
           <div className="topbar-left">
             {!sidebarOpen && <button className="icon-btn" onClick={() => setSidebarOpen(true)} aria-label="Ouvrir le menu"><PanelLeft size={19}/></button>}
-            <span className="model-pill"><span className="status-dot"/> PalaAI <span className="model-version">Assistant</span></span>
+            <span className="model-pill"><span className="status-dot"/> Gemini <span className="model-version">Auto</span></span>
           </div>
           <div className="topbar-right"><span className="secure-label"><Zap size={14}/> IA connectable</span><button className="icon-btn mobile-new" onClick={newChat} aria-label="Nouveau chat"><Plus size={19}/></button></div>
         </header>
