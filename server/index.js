@@ -29,8 +29,8 @@ const DEFAULT_SYSTEM_PROMPT =
   "Tu es PalaAI, un assistant utile, clair et honnête. Réponds en français sauf demande contraire.";
 
 function selectGeminiModel(prompt) {
-  const fastModel = process.env.GEMINI_FAST_MODEL || "gemini-2.5-flash";
-  const reasoningModel = process.env.GEMINI_REASONING_MODEL || "gemini-2.5-pro";
+  const fastModel = process.env.GEMINI_FAST_MODEL || "gemini-3.5-flash-lite";
+  const reasoningModel = process.env.GEMINI_REASONING_MODEL || "gemini-3.5-flash-lite";
   const looksAdvanced =
     prompt.length > 1800 ||
     /\b(debug|débog|architecture|refactor|optimis|algorith|raisonnement|analyse approfondie|étape par étape|complexe|sécurité|audit|code|typescript|javascript|python|sql|roblox|luau)\b/i.test(prompt);
