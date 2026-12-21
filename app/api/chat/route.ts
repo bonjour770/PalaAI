@@ -25,10 +25,16 @@ export async function POST(request: NextRequest) {
     return Response.json({ error: "La conversation est vide." }, { status: 400 });
   }
 
-  const messages = body.messages.slice(-30).map((m) => ({
+  const messages = body.messages.slice(-30).filter((m) =>
+    m && (m.role === "user" || m.role === "assistant") && typeof m.content === "string"
+  ).map((m) => ({
     role: m.role,
-    content: String(m.content).slice(0, 12000),
+    content: m.content.slice(0, 12000),
   }));
+
+  if (!messages.length) {
+    return Response.json({ error: "Aucun message valide." }, { status: 400 });
+  }
 
   try {
     const upstream = await fetch(`${baseUrl}/chat/completions`, {
@@ -38,7 +44,7 @@ export async function POST(request: NextRequest) {
         model,
         stream: true,
         messages: [
-          { role: "system", content: body.systemPrompt || "Tu es PalaAI, un assistant utile, clair et honnête. Réponds en français sauf demande contraire." },
+          { role: "system", content: typeof body.systemPrompt === "string" ? body.systemPrompt.slice(0, 4000) : "Tu es PalaAI, un assistant utile, clair et honnête. Réponds en français sauf demande contraire." },
           ...messages,
         ],
       }),
