@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: palaai-api
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm run start:api
+    healthCheckPath: /healthz
+    envVars:
+      - key: API_KEY
+        sync: false
+      - key: FRONTEND_ORIGIN
+        value: https://bonjour770.github.io
+      - key: GEMINI_FAST_MODEL
+        value: gemini-2.5-flash
+      - key: GEMINI_REASONING_MODEL
+        value: gemini-2.5-pro
