@@ -63,6 +63,11 @@ app.post("/api/chat", async (req, res) => {
     : DEFAULT_SYSTEM_PROMPT;
 
   try {
+    const abortController = new AbortController();
+    res.on("close", () => {
+      if (!res.writableEnded) abortController.abort();
+    });
+
     const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:streamGenerateContent?alt=sse`;
     const upstream = await fetch(endpoint, {
       method: "POST",
@@ -83,9 +88,6 @@ app.post("/api/chat", async (req, res) => {
       return res.status(502).json({ error: `Gemini a répondu (${upstream.status}). ${detail.slice(0, 500)}` });
     }
     if (!upstream.body) return res.status(502).json({ error: "Le flux Gemini est indisponible." });
-
-    const abortController = new AbortController();
-    res.on("close", () => { if (!res.writableEnded) abortController.abort(); });
 
     res.status(200);
     res.set({
