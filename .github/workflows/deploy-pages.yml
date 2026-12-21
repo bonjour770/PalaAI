@@ -26,19 +26,15 @@ jobs:
           node-version: 20
       - name: Install dependencies
         run: npm install
-      - name: Check API URL
-        env:
-          NEXT_PUBLIC_API_URL: ${{ vars.NEXT_PUBLIC_API_URL }}
-        run: |
-          if [ -z "$NEXT_PUBLIC_API_URL" ]; then
-            echo "Configure la variable GitHub Actions NEXT_PUBLIC_API_URL avec l'URL de ton service Render."
-            exit 1
-          fi
       - name: Build static site
         env:
           GITHUB_ACTIONS: "true"
           NEXT_PUBLIC_API_URL: ${{ vars.NEXT_PUBLIC_API_URL }}
-        run: npm run build
+        run: |
+          if [ -z "$NEXT_PUBLIC_API_URL" ]; then
+            echo "::warning::NEXT_PUBLIC_API_URL n'est pas configurée. L'interface sera publiée, mais l'envoi des messages ne fonctionnera pas avant la configuration de l'API Render."
+          fi
+          npm run build
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
