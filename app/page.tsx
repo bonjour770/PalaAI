@@ -138,7 +138,7 @@ export default function Home() {
       <aside className={`sidebar ${sidebarOpen ? "sidebar-open" : "sidebar-closed"}`}>
         <div className="brand-row">
           <div className="brand-mark"><Sparkles size={19} /></div>
-          <span className="brand-name">Pala<span>AI</span></span>
+          <span className="brand-name">pala<span>.</span></span>
           <button className="icon-btn sidebar-toggle" onClick={() => setSidebarOpen(false)} aria-label="Fermer le menu"><PanelLeftClose size={18}/></button>
         </div>
         <button className="new-chat-btn" onClick={newChat}><Plus size={17}/> Nouveau chat <span>⌘ K</span></button>
@@ -163,18 +163,18 @@ export default function Home() {
         <header className="topbar">
           <div className="topbar-left">
             {!sidebarOpen && <button className="icon-btn" onClick={() => setSidebarOpen(true)} aria-label="Ouvrir le menu"><PanelLeft size={19}/></button>}
-            <span className="model-pill"><span className="status-dot"/> Gemini <span className="model-version">Auto</span></span>
+            <span className="model-pill"><span className="status-dot"/> Ton espace <span className="model-version">personnel</span></span>
           </div>
-          <div className="topbar-right"><span className="secure-label"><Zap size={14}/> IA connectable</span><button className="icon-btn mobile-new" onClick={newChat} aria-label="Nouveau chat"><Plus size={19}/></button></div>
+          <div className="topbar-right"><span className="secure-label">Simplement utile, au quotidien</span><button className="icon-btn mobile-new" onClick={newChat} aria-label="Nouveau chat"><Plus size={19}/></button></div>
         </header>
 
         <div className="conversation">
           {messages.length === 0 ? (
             <div className="welcome">
               <div className="welcome-orb"><Sparkles size={27}/></div>
-              <div className="eyebrow">TON ESPACE INTELLIGENT</div>
-              <h1>Salut ! Que peut-on<br/><span>créer ensemble ?</span></h1>
-              <p>Je suis PalaAI. Pose-moi une question, partage une idée ou lance un projet : on avance ensemble.</p>
+              <div className="eyebrow">UN ESPACE POUR TES IDÉES</div>
+              <h1>On commence<br/><span>par quoi ?</span></h1>
+              <p>Un endroit calme pour réfléchir, apprendre, écrire ou construire quelque chose. Dis-moi ce que tu as en tête.</p>
               <div className="suggestion-grid">
                 <button onClick={() => void sendMessage("Aide-moi à créer un projet étape par étape.")}><span className="suggestion-icon violet"><Lightbulb size={18}/></span><strong>Développer une idée</strong><small>Transformer une idée en projet concret</small></button>
                 <button onClick={() => void sendMessage("Explique-moi un concept complexe simplement.")}><span className="suggestion-icon blue"><Compass size={18}/></span><strong>Apprendre quelque chose</strong><small>Comprendre un sujet pas à pas</small></button>
@@ -201,7 +201,7 @@ export default function Home() {
 
         <div className="composer-wrap">
           <form className="composer" onSubmit={onSubmit}>
-            <textarea ref={textareaRef} value={input} onChange={(e) => setInput(e.target.value)} onKeyDown={onKeyDown} placeholder="Écris ton message à PalaAI..." rows={1} aria-label="Ton message" />
+            <textarea ref={textareaRef} value={input} onChange={(e) => setInput(e.target.value)} onKeyDown={onKeyDown} placeholder="Écris ici…" rows={1} aria-label="Ton message" />
             <div className="composer-footer"><span><kbd>Entrée</kbd> pour envoyer · <kbd>Maj + Entrée</kbd> pour un saut de ligne</span><button className="send-btn" type="submit" disabled={!input.trim() || loading} aria-label="Envoyer"><Send size={17}/></button></div>
           </form>
           <p className="disclaimer">PalaAI peut faire des erreurs. Pense à vérifier les informations importantes.</p>
@@ -214,7 +214,7 @@ export default function Home() {
           <label className="setting-label" htmlFor="system-prompt">Instructions de l'assistant</label>
           <textarea id="system-prompt" className="system-prompt" value={systemPrompt} onChange={(e) => setSystemPrompt(e.target.value)} rows={5}/>
           <p className="setting-help">Ces instructions définissent le comportement de PalaAI pour les prochaines réponses.</p>
-          <div className="settings-note"><Zap size={16}/> Le modèle et la clé API se configurent côté serveur dans <code>.env.local</code>.</div>
+          <div className="settings-note"><Zap size={16}/> La connexion au service se configure côté serveur avec la variable <code>API_KEY</code>.</div>
           <button className="save-btn" onClick={() => setSettingsOpen(false)}>Terminé</button>
         </section>
       </div>}
