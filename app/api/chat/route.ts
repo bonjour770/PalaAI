@@ -29,10 +29,10 @@ function toOpenAIChunk(text: string, model: string) {
 }
 
 export async function POST(request: NextRequest) {
-  const apiKey = process.env.GEMINI_API_KEY;
+  const apiKey = process.env.API_KEY;
   if (!apiKey) {
     return Response.json(
-      { error: "PalaAI n'est pas encore connecté à Gemini. Ajoute GEMINI_API_KEY dans .env.local (clé Google AI Studio)." },
+      { error: "PalaAI n'est pas encore connecté à Gemini. Ajoute API_KEY dans les variables d'environnement du serveur (clé Google AI Studio)." },
       { status: 503 }
     );
   }
