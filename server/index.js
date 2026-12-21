@@ -75,7 +75,7 @@ app.post("/api/chat", async (req, res) => {
         })),
         generationConfig: { temperature: 0.7 },
       }),
-      signal: req.signal,
+      signal: abortController.signal,
     });
 
     if (!upstream.ok) {
@@ -83,6 +83,9 @@ app.post("/api/chat", async (req, res) => {
       return res.status(502).json({ error: `Gemini a répondu (${upstream.status}). ${detail.slice(0, 500)}` });
     }
     if (!upstream.body) return res.status(502).json({ error: "Le flux Gemini est indisponible." });
+
+    const abortController = new AbortController();
+    res.on("close", () => { if (!res.writableEnded) abortController.abort(); });
 
     res.status(200);
     res.set({
@@ -99,7 +102,7 @@ app.post("/api/chat", async (req, res) => {
     const decoder = new TextDecoder();
     let buffer = "";
     let closed = false;
-    req.on("close", () => { closed = true; reader.cancel().catch(() => {}); });
+    res.on("close", () => { closed = true; reader.cancel().catch(() => {}); });
 
     const processLine = (line) => {
       if (!line.startsWith("data:")) return;
