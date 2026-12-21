@@ -8,6 +8,7 @@ import { Bot, Plus, MessageSquare, Settings2, Send, PanelLeftClose, PanelLeft, S
 type Message = { id: string; role: "user" | "assistant"; content: string };
 type Chat = { id: string; title: string; messages: Message[]; updatedAt: number };
 const STORAGE_KEY = "palaai.chats.v1";
+const API_BASE_URL = (process.env.NEXT_PUBLIC_API_URL || "").replace(/\\/+$/, "");
 const makeId = () => typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : String(Date.now() + Math.random());
 
 function readChats(): Chat[] {
@@ -74,7 +75,7 @@ export default function Home() {
     abortRef.current = controller;
 
     try {
-      const response = await fetch("/api/chat", {
+      const response = await fetch(`${API_BASE_URL}/api/chat`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ messages: [...chat.messages, userMessage].map(({ role, content }) => ({ role, content })), systemPrompt }),
